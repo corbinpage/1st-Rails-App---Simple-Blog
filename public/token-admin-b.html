@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin B — Enterprise Blue</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1e2a3a; font-size: 13px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* TOPNAV */
+  .topnav {
+    height: 52px;
+    background: #1a2e4a;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 0;
+    flex-shrink: 0;
+    border-bottom: 2px solid #0f1e30;
+  }
+  .tn-logo { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.3px; margin-right: 32px; }
+  .tn-logo span { color: #60a5fa; }
+  .tn-tab { padding: 0 16px; height: 52px; display: flex; align-items: center; color: #7aa0c8; font-size: 12px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tn-tab.active { color: #fff; border-bottom-color: #60a5fa; }
+  .tn-tab:hover { color: #c0d8f0; }
+  .tn-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .tn-env { font-size: 11px; padding: 3px 10px; background: #0a4a1e; color: #4ade80; border-radius: 3px; font-weight: 600; }
+  .tn-user { width: 30px; height: 30px; border-radius: 50%; background: #2a5a8a; color: #90c4f0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+
+  /* SUBNAV */
+  .subnav {
+    height: 36px;
+    background: #1e3a5a;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .breadcrumb { font-size: 11px; color: #5a88b0; }
+  .breadcrumb span { color: #90b8d8; }
+  .subnav-actions { margin-left: auto; display: flex; gap: 8px; }
+  .btn-sm { font-size: 11px; padding: 4px 10px; border-radius: 3px; cursor: pointer; font-weight: 500; border: 1px solid transparent; }
+  .btn-sm.secondary { background: transparent; color: #90b8d8; border-color: #2a4a6a; }
+  .btn-sm.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+
+  /* BODY LAYOUT */
+  .body-layout { flex: 1; display: flex; overflow: hidden; }
+
+  /* LEFT NAV */
+  .leftnav { width: 220px; background: #f8fafc; border-right: 1px solid #dce8f0; overflow-y: auto; flex-shrink: 0; }
+  .ln-section { padding: 16px 0; border-bottom: 1px solid #e8f0f8; }
+  .ln-head { padding: 6px 16px; font-size: 10px; font-weight: 700; color: #8aaccc; letter-spacing: 1.5px; text-transform: uppercase; }
+  .ln-item { padding: 7px 16px 7px 20px; font-size: 12px; color: #3a5a7a; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .ln-item.active { color: #1d4ed8; background: #e8f0ff; border-right: 2px solid #1d4ed8; font-weight: 600; }
+  .ln-item:hover { background: #f0f6ff; color: #1a3a6a; }
+  .ln-count { font-size: 10px; padding: 1px 6px; border-radius: 10px; background: #dce8f8; color: #3a6aaa; }
+  .ln-item.active .ln-count { background: #c0d4ff; color: #1d4ed8; }
+
+  /* MAIN */
+  .main { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* ALERT BAR */
+  .alert-bar {
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    padding: 9px 14px;
+    font-size: 12px;
+    color: #78350f;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px;
+  }
+  .alert-bar strong { color: #92400e; }
+
+  /* KPIS */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #dce8f0;
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-label { font-size: 11px; color: #6a8aaa; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: #0f2040; letter-spacing: -0.5px; }
+  .kpi-value.green { color: #15803d; }
+  .kpi-value.red { color: #b91c1c; }
+  .kpi-sub { font-size: 11px; color: #9abacc; }
+  .kpi-sub.up { color: #15803d; }
+  .kpi-sub.down { color: #b91c1c; }
+  .kpi-bar { height: 3px; background: #e8f0f8; border-radius: 2px; margin-top: 8px; }
+  .kpi-bar-fill { height: 100%; border-radius: 2px; background: #1d4ed8; }
+
+  /* TABLE CARD */
+  .card { background: #fff; border: 1px solid #dce8f0; border-radius: 6px; overflow: hidden; }
+  .card-header { padding: 12px 18px; border-bottom: 1px solid #e8f0f8; display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 13px; font-weight: 600; color: #0f2040; }
+  .card-actions { display: flex; gap: 8px; align-items: center; }
+  .filter-input { font-size: 11px; padding: 4px 10px; border: 1px solid #dce8f0; border-radius: 3px; color: #3a5a7a; background: #f8fafc; width: 160px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead { background: #f4f8fc; }
+  th { padding: 9px 16px; text-align: left; font-size: 10px; font-weight: 700; color: #6a8aaa; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid #dce8f0; }
+  th.sort { cursor: pointer; }
+  th.sort::after { content: ' ↕'; color: #aac8e0; font-size: 9px; }
+  td { padding: 9px 16px; border-bottom: 1px solid #f0f6fc; color: #2a4a6a; }
+  tr:hover td { background: #f8fbff; }
+  tr:last-child td { border-bottom: none; }
+
+  .td-id { font-family: 'Courier New', monospace; font-size: 11px; color: #5a7a9a; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .badge-success { background: #dcfce7; color: #15803d; }
+  .badge-warn { background: #fef9c3; color: #854d0e; }
+  .badge-error { background: #fee2e2; color: #b91c1c; }
+  .badge-info { background: #dbeafe; color: #1d4ed8; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+
+  /* MINI CHART */
+  .mini-chart { padding: 16px 18px; }
+  .chart-line-svg { width: 100%; height: 80px; }
+
+  /* STAT LIST */
+  .stat-list { padding: 0; }
+  .stat-row { padding: 10px 18px; border-bottom: 1px solid #f0f6fc; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row-label { color: #4a6a8a; }
+  .stat-row-val { font-weight: 600; color: #0f2040; }
+  .progress-bar { height: 4px; border-radius: 2px; background: #e8f0f8; margin-top: 4px; width: 100%; }
+  .progress-fill { height: 100%; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="tn-logo">Token<span>Admin</span></div>
+  <div class="tn-tab active">Dashboard</div>
+  <div class="tn-tab">Transactions</div>
+  <div class="tn-tab">Wallets</div>
+  <div class="tn-tab">Issuance</div>
+  <div class="tn-tab">Compliance</div>
+  <div class="tn-tab">Reports</div>
+  <div class="tn-right">
+    <div class="tn-env">● PRODUCTION</div>
+    <div class="tn-user">AJ</div>
+  </div>
+</div>
+
+<!-- SUB NAV -->
+<div class="subnav">
+  <div class="breadcrumb">Dashboard &rsaquo; <span>Overview</span></div>
+  <div class="subnav-actions">
+    <div class="btn-sm secondary">Export CSV</div>
+    <div class="btn-sm secondary">Schedule Report</div>
+    <div class="btn-sm primary">+ Issue Tokens</div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body-layout">
+
+  <!-- LEFT NAV -->
+  <div class="leftnav">
+    <div class="ln-section">
+      <div class="ln-head">Overview</div>
+      <div class="ln-item active">Token Overview <span class="ln-count">4</span></div>
+      <div class="ln-item">Supply &amp; Issuance</div>
+      <div class="ln-item">Velocity Metrics</div>
+    </div>
+    <div class="ln-section">
+      <div class="ln-head">Transactions</div>
+      <div class="ln-item">All Transactions <span class="ln-count">1,284</span></div>
+      <div class="ln-item">Pending <span class="ln-count" style="background:#fef9c3;color:#854d0e;">12</span></div>
+      <div class="ln-item">Failed <span class="ln-count" style="background:#fee2e2;color:#b91c1c;">3</span></div>
+    </div>
+    <div class="ln-section">
+      <div class="ln-head">Compliance</div>
+      <div class="ln-item">Flagged <span class="ln-count" style="background:#fee2e2;color:#b91c1c;">2</span></div>
+      <div class="ln-item">AML Rules</div>
+      <div class="ln-item">Audit Log</div>
+    </div>
+    <div class="ln-section">
+      <div class="ln-head">Admin</div>
+      <div class="ln-item">User Management</div>
+      <div class="ln-item">API Keys</div>
+      <div class="ln-item">Settings</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ALERT -->
+    <div class="alert-bar">
+      <div><strong>Warning:</strong> Node cluster us-east-3 is reporting elevated latency (avg 218ms). Transaction confirmation may be delayed.</div>
+      <div class="btn-sm secondary">Dismiss</div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Token Supply</div>
+        <div class="kpi-value">1,840,000,000</div>
+        <div class="kpi-sub up">↑ +5.5M issued today</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:40%;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Wallets (24h)</div>
+        <div class="kpi-value">48,291</div>
+        <div class="kpi-sub up">↑ +3.2% vs yesterday</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%;background:#22c55e;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">TX Volume (USD)</div>
+        <div class="kpi-value">$24.8M</div>
+        <div class="kpi-sub up">↑ +12.1% vs last week</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:78%;background:#7c3aed;"></div></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Failed TX Rate</div>
+        <div class="kpi-value red">0.41%</div>
+        <div class="kpi-sub down">↑ above 0.25% threshold</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:41%;background:#dc2626;"></div></div>
+      </div>
+    </div>
+
+    <!-- TABLE + SIDEBAR -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Transactions</div>
+          <div class="card-actions">
+            <input class="filter-input" placeholder="Filter by address, hash…" />
+            <div class="btn-sm secondary">Columns</div>
+            <div class="btn-sm secondary">Export</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="sort">TX Hash</th>
+              <th class="sort">From</th>
+              <th class="sort">To</th>
+              <th class="sort">Amount</th>
+              <th class="sort">USD Value</th>
+              <th>Status</th>
+              <th class="sort">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-id">0x4f2a…c819</td>
+              <td class="td-id">0x881a…3392</td>
+              <td class="td-id">0xf320…aa10</td>
+              <td>14,200.00</td>
+              <td>$18,460.00</td>
+              <td><span class="badge badge-success">Confirmed</span></td>
+              <td>2s ago</td>
+            </tr>
+            <tr>
+              <td class="td-id">0x9d11…aa02</td>
+              <td class="td-id">0x003b…c441</td>
+              <td class="td-id">0x44ca…0812</td>
+              <td>890.50</td>
+              <td>$1,157.65</td>
+              <td><span class="badge badge-warn">Pending</span></td>
+              <td>8s ago</td>
+            </tr>
+            <tr>
+              <td class="td-id">0xc731…30fa</td>
+              <td class="td-id">0x77af…8822</td>
+              <td class="td-id">0x12bb…1100</td>
+              <td>5,000.00</td>
+              <td>$6,500.00</td>
+              <td><span class="badge badge-success">Confirmed</span></td>
+              <td>11s ago</td>
+            </tr>
+            <tr>
+              <td class="td-id">0x2200…e4d1</td>
+              <td class="td-id">0x9921…cc89</td>
+              <td class="td-id">0xd340…1f20</td>
+              <td>72.80</td>
+              <td>$94.64</td>
+              <td><span class="badge badge-error">Failed</span></td>
+              <td>19s ago</td>
+            </tr>
+            <tr>
+              <td class="td-id">0x5519…8fbb</td>
+              <td class="td-id">0xabcd…ef01</td>
+              <td class="td-id">0x0010…2233</td>
+              <td>100,000.00</td>
+              <td>$130,000.00</td>
+              <td><span class="badge badge-info">Flagged</span></td>
+              <td>31s ago</td>
+            </tr>
+            <tr>
+              <td class="td-id">0x8a44…2291</td>
+              <td class="td-id">0x3344…5566</td>
+              <td class="td-id">0xf000…ab12</td>
+              <td>330.00</td>
+              <td>$429.00</td>
+              <td><span class="badge badge-success">Confirmed</span></td>
+              <td>45s ago</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SIDEBAR STATS -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Supply Allocation</div></div>
+          <div class="stat-list">
+            <div class="stat-row">
+              <div>
+                <div class="stat-row-label">Circulating</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:40%;background:#1d4ed8;"></div></div>
+              </div>
+              <div class="stat-row-val">40.3%</div>
+            </div>
+            <div class="stat-row">
+              <div>
+                <div class="stat-row-label">Staked / Locked</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:32%;background:#7c3aed;"></div></div>
+              </div>
+              <div class="stat-row-val">32.1%</div>
+            </div>
+            <div class="stat-row">
+              <div>
+                <div class="stat-row-label">Treasury</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:18%;background:#0891b2;"></div></div>
+              </div>
+              <div class="stat-row-val">18.4%</div>
+            </div>
+            <div class="stat-row">
+              <div>
+                <div class="stat-row-label">Reserve</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:9%;background:#9ca3af;"></div></div>
+              </div>
+              <div class="stat-row-val">9.2%</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Node Health</div></div>
+          <div class="stat-list">
+            <div class="stat-row"><div class="stat-row-label">us-east-1</div><span class="badge badge-success">Healthy</span></div>
+            <div class="stat-row"><div class="stat-row-label">us-west-2</div><span class="badge badge-success">Healthy</span></div>
+            <div class="stat-row"><div class="stat-row-label">us-east-3</div><span class="badge badge-warn">Degraded</span></div>
+            <div class="stat-row"><div class="stat-row-label">eu-central-1</div><span class="badge badge-success">Healthy</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

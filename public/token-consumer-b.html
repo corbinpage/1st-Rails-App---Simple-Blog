@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Consumer B — iOS Soft</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: #f2f2f7; color: #1c1c1e; font-size: 14px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* STATUS BAR */
+  .status-bar {
+    height: 44px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    justify-content: space-between;
+    flex-shrink: 0;
+    border-bottom: 0.5px solid #e5e5ea;
+  }
+  .sb-time { font-size: 15px; font-weight: 700; color: #1c1c1e; }
+  .sb-icons { font-size: 13px; color: #1c1c1e; display: flex; gap: 6px; }
+
+  /* NAV */
+  .tab-bar {
+    background: rgba(255,255,255,0.9);
+    border-top: 0.5px solid #e5e5ea;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    order: 10;
+    flex-shrink: 0;
+  }
+  .tab-item { flex: 1; text-align: center; padding: 8px 0; cursor: pointer; }
+  .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .tab-label { font-size: 10px; color: #8e8e93; font-weight: 500; }
+  .tab-item.active .tab-label { color: #007aff; }
+  .tab-item.active .tab-icon { filter: drop-shadow(0 0 4px #007aff60); }
+
+  /* SCROLL BODY */
+  .scroll-body { flex: 1; overflow-y: auto; padding: 0 0 16px; }
+
+  /* HEADER */
+  .page-header { background: #fff; padding: 16px 20px 12px; border-bottom: 0.5px solid #e5e5ea; }
+  .page-header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .page-greeting { font-size: 13px; color: #8e8e93; }
+  .page-name { font-size: 20px; font-weight: 700; color: #1c1c1e; letter-spacing: -0.3px; }
+  .header-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ff9500, #ff6b35); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; }
+
+  /* BALANCE CARD - iOS GLASS */
+  .balance-section { padding: 16px; }
+  .balance-card {
+    background: linear-gradient(145deg, #007aff, #0055d6);
+    border-radius: 20px;
+    padding: 24px 24px 20px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,122,255,0.35);
+  }
+  .bc-circles {
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .bc-circles2 {
+    position: absolute;
+    bottom: -20px; right: 40px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .bc-label { font-size: 12px; opacity: 0.7; font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .bc-amount { font-size: 40px; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 2px; }
+  .bc-usd { font-size: 14px; opacity: 0.7; margin-bottom: 20px; }
+  .bc-actions { display: flex; gap: 10px; }
+  .bc-action { flex: 1; background: rgba(255,255,255,0.18); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; backdrop-filter: blur(10px); }
+  .bc-action-icon { font-size: 16px; display: block; margin-bottom: 3px; }
+  .bc-action-label { font-size: 11px; opacity: 0.9; font-weight: 500; }
+
+  /* SECTION HEADER */
+  .sec-header { padding: 20px 20px 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-title { font-size: 17px; font-weight: 700; color: #1c1c1e; letter-spacing: -0.3px; }
+  .sec-more { font-size: 14px; color: #007aff; }
+
+  /* EARN CARDS ROW */
+  .earn-row { display: flex; gap: 12px; padding: 0 16px; overflow-x: auto; padding-bottom: 4px; }
+  .earn-row::-webkit-scrollbar { display: none; }
+  .earn-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    min-width: 140px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+  }
+  .earn-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .earn-title { font-size: 13px; font-weight: 600; color: #1c1c1e; margin-bottom: 3px; }
+  .earn-reward { font-size: 13px; font-weight: 700; color: #007aff; }
+  .earn-tag { font-size: 10px; color: #8e8e93; margin-top: 6px; }
+  .earn-card.featured { background: linear-gradient(135deg, #fff9f0, #fff3e0); border: 1px solid #ffe0b2; }
+  .earn-card.featured .earn-reward { color: #ff9500; }
+
+  /* ACTIVITY LIST */
+  .activity-list { background: #fff; margin: 0 16px; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .activity-item { padding: 13px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 0.5px solid #f2f2f7; }
+  .activity-item:last-child { border-bottom: none; }
+  .a-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .a-icon.blue { background: #e8f4ff; }
+  .a-icon.orange { background: #fff3e0; }
+  .a-icon.green { background: #e8fdf0; }
+  .a-icon.purple { background: #f5f0ff; }
+  .a-info { flex: 1; }
+  .a-name { font-size: 14px; font-weight: 500; color: #1c1c1e; }
+  .a-date { font-size: 12px; color: #8e8e93; margin-top: 1px; }
+  .a-right { text-align: right; }
+  .a-amount { font-size: 15px; font-weight: 600; }
+  .a-amount.pos { color: #34c759; }
+  .a-amount.neg { color: #ff3b30; }
+  .a-balance { font-size: 11px; color: #c7c7cc; margin-top: 1px; }
+
+  /* REWARDS PROGRESS */
+  .rewards-section { padding: 0 16px; }
+  .rewards-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .rewards-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .rewards-title { font-size: 15px; font-weight: 600; color: #1c1c1e; }
+  .rewards-pts { font-size: 13px; color: #8e8e93; }
+  .rewards-bar { height: 8px; background: #f2f2f7; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .rewards-fill { height: 100%; background: linear-gradient(90deg, #007aff, #34c759); border-radius: 4px; }
+  .rewards-milestones { display: flex; justify-content: space-between; font-size: 11px; color: #c7c7cc; }
+  .rewards-milestones span.reached { color: #007aff; font-weight: 600; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #f2f2f7; }
+  ::-webkit-scrollbar-thumb { background: #d1d1d6; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="sb-time">9:41</div>
+  <div class="sb-icons">
+    <span>●●●●</span><span>📶</span><span>🔋</span>
+  </div>
+</div>
+
+<!-- SCROLL BODY -->
+<div class="scroll-body">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="page-greeting">Good morning,</div>
+        <div class="page-name">Jamie 👋</div>
+      </div>
+      <div class="header-avatar">J</div>
+    </div>
+  </div>
+
+  <!-- BALANCE CARD -->
+  <div class="balance-section">
+    <div class="balance-card">
+      <div class="bc-circles"></div>
+      <div class="bc-circles2"></div>
+      <div class="bc-label">Token Balance</div>
+      <div class="bc-amount">24,180</div>
+      <div class="bc-usd">≈ $1,450.80</div>
+      <div class="bc-actions">
+        <div class="bc-action"><span class="bc-action-icon">↑</span><span class="bc-action-label">Send</span></div>
+        <div class="bc-action"><span class="bc-action-icon">↓</span><span class="bc-action-label">Receive</span></div>
+        <div class="bc-action"><span class="bc-action-icon">↔</span><span class="bc-action-label">Swap</span></div>
+        <div class="bc-action"><span class="bc-action-icon">⋯</span><span class="bc-action-label">More</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REWARDS PROGRESS -->
+  <div class="rewards-section">
+    <div class="rewards-card">
+      <div class="rewards-top">
+        <div class="rewards-title">Toward Gold Status 🥇</div>
+        <div class="rewards-pts">24,180 / 50,000</div>
+      </div>
+      <div class="rewards-bar"><div class="rewards-fill" style="width:48%;"></div></div>
+      <div class="rewards-milestones">
+        <span class="reached">Bronze ✓</span>
+        <span class="reached">Silver ✓</span>
+        <span>Gold</span>
+        <span>Platinum</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EARN OPPORTUNITIES -->
+  <div class="sec-header"><div class="sec-title">Ways to Earn</div><div class="sec-more">See all</div></div>
+  <div class="earn-row">
+    <div class="earn-card featured">
+      <span class="earn-icon">🎯</span>
+      <div class="earn-title">Daily Challenge</div>
+      <div class="earn-reward">+100 tokens</div>
+      <div class="earn-tag">Expires tonight</div>
+    </div>
+    <div class="earn-card">
+      <span class="earn-icon">👥</span>
+      <div class="earn-title">Refer a Friend</div>
+      <div class="earn-reward">+500 tokens</div>
+      <div class="earn-tag">Per referral</div>
+    </div>
+    <div class="earn-card">
+      <span class="earn-icon">✅</span>
+      <div class="earn-title">Complete Profile</div>
+      <div class="earn-reward">+200 tokens</div>
+      <div class="earn-tag">One-time</div>
+    </div>
+    <div class="earn-card">
+      <span class="earn-icon">🔔</span>
+      <div class="earn-title">Enable Alerts</div>
+      <div class="earn-reward">+50 tokens</div>
+      <div class="earn-tag">Quick task</div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="sec-header"><div class="sec-title">Recent Activity</div><div class="sec-more">See all</div></div>
+  <div class="activity-list">
+    <div class="activity-item">
+      <div class="a-icon blue">⚡</div>
+      <div class="a-info"><div class="a-name">Daily Login Bonus</div><div class="a-date">Today</div></div>
+      <div class="a-right"><div class="a-amount pos">+50</div><div class="a-balance">24,180</div></div>
+    </div>
+    <div class="activity-item">
+      <div class="a-icon orange">🏆</div>
+      <div class="a-info"><div class="a-name">Streak Reward</div><div class="a-date">Today · 14-day bonus</div></div>
+      <div class="a-right"><div class="a-amount pos">+200</div><div class="a-balance">24,130</div></div>
+    </div>
+    <div class="activity-item">
+      <div class="a-icon purple">🛒</div>
+      <div class="a-info"><div class="a-name">Premium Subscription</div><div class="a-date">Yesterday</div></div>
+      <div class="a-right"><div class="a-amount neg">–500</div><div class="a-balance">23,930</div></div>
+    </div>
+    <div class="activity-item">
+      <div class="a-icon green">👥</div>
+      <div class="a-info"><div class="a-name">Referral — Sarah K.</div><div class="a-date">Apr 22</div></div>
+      <div class="a-right"><div class="a-amount pos">+500</div><div class="a-balance">24,430</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <div class="tab-item active"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></div>
+  <div class="tab-item"><span class="tab-icon">⚡</span><span class="tab-label">Earn</span></div>
+  <div class="tab-item"><span class="tab-icon">🛒</span><span class="tab-label">Spend</span></div>
+  <div class="tab-item"><span class="tab-icon">📊</span><span class="tab-label">History</span></div>
+  <div class="tab-item"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></div>
+</div>
+
+</body>
+</html>

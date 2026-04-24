@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin A — Dark Terminal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Courier New', monospace; background: #0a0c0a; color: #c8ffc8; font-size: 13px; display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 200px;
+    background: #060806;
+    border-right: 1px solid #1a2a1a;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .logo {
+    padding: 18px 16px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #4ade80;
+    border-bottom: 1px solid #1a2a1a;
+    letter-spacing: 2px;
+  }
+  .logo span { color: #22c55e; font-size: 10px; display: block; margin-top: 2px; letter-spacing: 1px; }
+  .nav-group { padding: 16px 0; }
+  .nav-label { padding: 4px 16px; font-size: 9px; color: #3a6a3a; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .nav-item {
+    padding: 7px 16px;
+    color: #5a8a5a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .nav-item.active { color: #4ade80; background: #0f1f0f; border-left: 2px solid #4ade80; }
+  .nav-item:hover { color: #86efac; background: #0d1a0d; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .nav-item.active .dot { box-shadow: 0 0 6px currentColor; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    height: 44px;
+    background: #060806;
+    border-bottom: 1px solid #1a2a1a;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .topbar-path { color: #3a6a3a; font-size: 11px; }
+  .topbar-path span { color: #4ade80; }
+  .topbar-right { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+  .status-pill { font-size: 10px; padding: 2px 8px; border-radius: 2px; background: #0f2a0f; color: #4ade80; border: 1px solid #1a4a1a; }
+  .status-pill.warn { background: #2a1a00; color: #f59e0b; border-color: #4a3a00; }
+  .clock { color: #3a6a3a; font-size: 11px; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* METRIC ROW */
+  .metric-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .metric-box {
+    background: #060e06;
+    border: 1px solid #1a2a1a;
+    padding: 12px 14px;
+    position: relative;
+  }
+  .metric-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, #4ade8040, transparent); }
+  .metric-key { font-size: 9px; color: #3a6a3a; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .metric-val { font-size: 20px; color: #4ade80; font-weight: bold; letter-spacing: -0.5px; }
+  .metric-val.warn { color: #f59e0b; }
+  .metric-val.err { color: #f87171; }
+  .metric-delta { font-size: 10px; color: #2a5a2a; margin-top: 3px; }
+  .metric-delta.up { color: #4ade80; }
+  .metric-delta.down { color: #f87171; }
+
+  /* TWO-COL LAYOUT */
+  .two-col { display: grid; grid-template-columns: 1fr 360px; gap: 12px; }
+
+  /* PANEL */
+  .panel {
+    background: #060e06;
+    border: 1px solid #1a2a1a;
+  }
+  .panel-header {
+    padding: 9px 14px;
+    border-bottom: 1px solid #1a2a1a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title { font-size: 10px; color: #3a6a3a; letter-spacing: 2px; text-transform: uppercase; }
+  .panel-badge { font-size: 9px; padding: 1px 6px; background: #0f2a0f; color: #4ade80; border: 1px solid #1a4a1a; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .data-table thead tr { border-bottom: 1px solid #1a2a1a; }
+  .data-table th { padding: 8px 14px; text-align: left; color: #3a6a3a; font-weight: normal; letter-spacing: 1px; text-transform: uppercase; font-size: 9px; }
+  .data-table td { padding: 7px 14px; color: #7abf7a; border-bottom: 1px solid #0d180d; }
+  .data-table tr:hover td { background: #0a180a; color: #c8ffc8; }
+  .data-table td:first-child { color: #4ade80; font-family: monospace; }
+  .badge { display: inline-block; font-size: 9px; padding: 1px 6px; border-radius: 2px; font-weight: normal; }
+  .badge-green { background: #0f2a0f; color: #4ade80; border: 1px solid #1a4a1a; }
+  .badge-yellow { background: #1a1200; color: #fbbf24; border: 1px solid #3a2800; }
+  .badge-red { background: #1a0a0a; color: #f87171; border: 1px solid #3a1010; }
+  .badge-blue { background: #0a0f2a; color: #60a5fa; border: 1px solid #101a4a; }
+
+  /* SPARKLINE CHART */
+  .chart-area { padding: 12px 14px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 3px; height: 80px; }
+  .bar { flex: 1; background: #1a4a1a; min-height: 4px; position: relative; }
+  .bar.active { background: #22c55e; }
+  .bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: #4ade80; }
+  .chart-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 9px; color: #2a4a2a; }
+
+  /* LOG FEED */
+  .log-feed { padding: 8px 14px; font-size: 11px; height: 220px; overflow-y: auto; }
+  .log-line { padding: 3px 0; border-bottom: 1px solid #0d180d; display: flex; gap: 10px; }
+  .log-time { color: #2a5a2a; white-space: nowrap; width: 80px; flex-shrink: 0; }
+  .log-level { width: 40px; flex-shrink: 0; }
+  .log-msg { color: #7abf7a; flex: 1; }
+  .log-line:hover .log-msg { color: #c8ffc8; }
+  .lv-info { color: #4ade80; }
+  .lv-warn { color: #f59e0b; }
+  .lv-err { color: #f87171; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #060e06; }
+  ::-webkit-scrollbar-thumb { background: #1a4a1a; }
+
+  .cursor { display: inline-block; width: 7px; height: 12px; background: #4ade80; animation: blink 1s step-end infinite; vertical-align: middle; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">TOKEN_OS<span>v4.2.1 · ADMIN</span></div>
+  <div class="nav-group">
+    <div class="nav-label">Monitor</div>
+    <div class="nav-item active"><div class="dot"></div> OVERVIEW</div>
+    <div class="nav-item"><div class="dot"></div> ANALYTICS</div>
+    <div class="nav-item"><div class="dot"></div> EVENTS</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Manage</div>
+    <div class="nav-item"><div class="dot"></div> WALLETS</div>
+    <div class="nav-item"><div class="dot"></div> ISSUANCE</div>
+    <div class="nav-item"><div class="dot"></div> RULES</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">System</div>
+    <div class="nav-item"><div class="dot"></div> NODES</div>
+    <div class="nav-item"><div class="dot"></div> AUDIT</div>
+    <div class="nav-item"><div class="dot"></div> CONFIG</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-path">root@token-os / <span>dashboard</span> / overview <span class="cursor"></span></div>
+    <div class="topbar-right">
+      <div class="status-pill">● MAINNET</div>
+      <div class="status-pill warn">⚠ 2 ALERTS</div>
+      <div class="clock">2026-04-24 · 09:41:22 UTC</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- METRICS -->
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-key">Total Supply</div>
+        <div class="metric-val">1.84B</div>
+        <div class="metric-delta up">↑ +0.3% 24h</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-key">Circulating</div>
+        <div class="metric-val">742.1M</div>
+        <div class="metric-delta">40.3% of supply</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-key">TX / min</div>
+        <div class="metric-val">2,847</div>
+        <div class="metric-delta up">↑ high traffic</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-key">Err Rate</div>
+        <div class="metric-val err">0.41%</div>
+        <div class="metric-delta down">↑ above threshold</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-key">Active Nodes</div>
+        <div class="metric-val">47 / 50</div>
+        <div class="metric-delta warn">3 degraded</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="two-col">
+
+      <!-- TABLE -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Transactions</div>
+          <div class="panel-badge">LIVE</div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>TX_HASH</th>
+              <th>FROM</th>
+              <th>TO</th>
+              <th>AMOUNT</th>
+              <th>STATUS</th>
+              <th>AGE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0x4f2a…c819</td><td>0x881a…</td><td>0xf320…</td><td>14,200.00</td><td><span class="badge badge-green">CONFIRMED</span></td><td>2s</td></tr>
+            <tr><td>0x9d11…aa02</td><td>0x003b…</td><td>0x44ca…</td><td>890.50</td><td><span class="badge badge-yellow">PENDING</span></td><td>8s</td></tr>
+            <tr><td>0xc731…30fa</td><td>0x77af…</td><td>0x12bb…</td><td>5,000.00</td><td><span class="badge badge-green">CONFIRMED</span></td><td>11s</td></tr>
+            <tr><td>0x2200…e4d1</td><td>0x9921…</td><td>0xd340…</td><td>72.80</td><td><span class="badge badge-red">FAILED</span></td><td>19s</td></tr>
+            <tr><td>0x5519…8fbb</td><td>0xabcd…</td><td>0x0010…</td><td>100,000.00</td><td><span class="badge badge-blue">FLAGGED</span></td><td>31s</td></tr>
+            <tr><td>0x8a44…2291</td><td>0x3344…</td><td>0xf000…</td><td>330.00</td><td><span class="badge badge-green">CONFIRMED</span></td><td>45s</td></tr>
+            <tr><td>0xdd99…1122</td><td>0xbb10…</td><td>0x8877…</td><td>2,150.75</td><td><span class="badge badge-green">CONFIRMED</span></td><td>58s</td></tr>
+            <tr><td>0x6601…77bc</td><td>0x5566…</td><td>0xaa33…</td><td>480.00</td><td><span class="badge badge-yellow">PENDING</span></td><td>72s</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <!-- CHART -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">TX Volume · 24h</div>
+          </div>
+          <div class="chart-area">
+            <div class="chart-bars">
+              <div class="bar" style="height:30%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar" style="height:38%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:52%"></div>
+              <div class="bar" style="height:70%"></div>
+              <div class="bar active" style="height:90%"></div>
+              <div class="bar active" style="height:85%"></div>
+              <div class="bar active" style="height:95%"></div>
+              <div class="bar active" style="height:75%"></div>
+              <div class="bar active" style="height:80%"></div>
+              <div class="bar active" style="height:100%"></div>
+            </div>
+            <div class="chart-labels">
+              <span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>NOW</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOG -->
+        <div class="panel" style="flex:1;">
+          <div class="panel-header">
+            <div class="panel-title">System Events</div>
+            <div class="panel-badge">TAIL -f</div>
+          </div>
+          <div class="log-feed">
+            <div class="log-line"><span class="log-time">09:41:21</span><span class="log-level lv-info">INFO</span><span class="log-msg">Block #19,841,204 confirmed</span></div>
+            <div class="log-line"><span class="log-time">09:41:19</span><span class="log-level lv-warn">WARN</span><span class="log-msg">Node us-east-3 latency &gt;200ms</span></div>
+            <div class="log-line"><span class="log-time">09:41:14</span><span class="log-level lv-err">ERR </span><span class="log-msg">TX 0x2200…e4d1 reverted: insufficient gas</span></div>
+            <div class="log-line"><span class="log-time">09:41:09</span><span class="log-level lv-info">INFO</span><span class="log-msg">Compliance flag raised: 0x5519…</span></div>
+            <div class="log-line"><span class="log-time">09:41:03</span><span class="log-level lv-info">INFO</span><span class="log-msg">Block #19,841,203 confirmed</span></div>
+            <div class="log-line"><span class="log-time">09:40:58</span><span class="log-level lv-warn">WARN</span><span class="log-msg">Mempool size: 12,440 (high)</span></div>
+            <div class="log-line"><span class="log-time">09:40:52</span><span class="log-level lv-info">INFO</span><span class="log-msg">Issuance batch #881 executed</span></div>
+            <div class="log-line"><span class="log-time">09:40:48</span><span class="log-level lv-info">INFO</span><span class="log-msg">Block #19,841,202 confirmed</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

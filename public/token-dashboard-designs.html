@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Dashboard Design Options</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f11; color: #fff; }
+
+    /* ─── SHOWCASE CHROME ──────────────────────────────── */
+    .showcase-header {
+      padding: 48px 40px 32px;
+      border-bottom: 1px solid #222;
+    }
+    .showcase-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .showcase-header p { margin-top: 8px; color: #888; font-size: 15px; }
+
+    .section {
+      padding: 48px 40px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 32px;
+      color: #e8e8e8;
+    }
+
+    .designs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .design-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .design-card:hover { border-color: #4f6ef7; transform: translateY(-2px); }
+
+    .design-card-label {
+      padding: 12px 16px 10px;
+      background: #1a1a1e;
+      font-size: 12px;
+      font-weight: 600;
+      color: #aaa;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .design-card-label span.tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .preview-wrap {
+      height: 420px;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-wrap iframe {
+      width: 1280px;
+      height: 840px;
+      border: none;
+      transform: scale(0.5);
+      transform-origin: top left;
+      pointer-events: none;
+    }
+
+    /* ─── INLINE PREVIEWS (no iframe) ─────────────────── */
+    .preview {
+      height: 420px;
+      overflow: hidden;
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+
+<div class="showcase-header">
+  <h1>Token Dashboard — Design Directions</h1>
+  <p>9 concepts across 3 interface categories. Hover to highlight, click to open full-size.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CATEGORY 1 — DATA-HEAVY ADMIN CONSOLE
+═══════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">Category 01</div>
+  <div class="section-title">Data-Heavy Admin Console</div>
+  <div class="designs-row">
+
+    <!-- Admin A: Dark Terminal -->
+    <div class="design-card" onclick="window.open('/token-admin-a.html')">
+      <div class="design-card-label">
+        A — Dark Terminal
+        <span class="tag" style="background:#1e3a1e;color:#4ade80;">Dense / Monospace</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-admin-a.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- Admin B: Enterprise Blue -->
+    <div class="design-card" onclick="window.open('/token-admin-b.html')">
+      <div class="design-card-label">
+        B — Enterprise Blue
+        <span class="tag" style="background:#1a2740;color:#60a5fa;">Classic / Tables</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-admin-b.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- Admin C: Modern Dark Grid -->
+    <div class="design-card" onclick="window.open('/token-admin-c.html')">
+      <div class="design-card-label">
+        C — Modern Dark Grid
+        <span class="tag" style="background:#2a1a40;color:#c084fc;">Metrics / Badges</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-admin-c.html" scrolling="no"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CATEGORY 2 — SAAS / STRIPE-MERCURY STYLE
+═══════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">Category 02</div>
+  <div class="section-title">SaaS — Mercury / Stripe Style</div>
+  <div class="designs-row">
+
+    <!-- SaaS A: Stripe Clean -->
+    <div class="design-card" onclick="window.open('/token-saas-a.html')">
+      <div class="design-card-label" style="background:#f8f8fb;color:#666;">
+        A — Stripe Clean
+        <span class="tag" style="background:#ede9fe;color:#7c3aed;">White / Elevated</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-saas-a.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- SaaS B: Mercury Navy -->
+    <div class="design-card" onclick="window.open('/token-saas-b.html')">
+      <div class="design-card-label" style="background:#f0f4f8;color:#555;">
+        B — Mercury Navy
+        <span class="tag" style="background:#dbeafe;color:#1d4ed8;">Navy / Gradient</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-saas-b.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- SaaS C: Linear Minimal -->
+    <div class="design-card" onclick="window.open('/token-saas-c.html')">
+      <div class="design-card-label" style="background:#fafafa;color:#666;">
+        C — Linear Minimal
+        <span class="tag" style="background:#fce7f3;color:#be185d;">Minimal / Airy</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-saas-c.html" scrolling="no"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     CATEGORY 3 — CONSUMER APPLICATION
+═══════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">Category 03</div>
+  <div class="section-title">Consumer Application</div>
+  <div class="designs-row">
+
+    <!-- Consumer A: Playful Bold -->
+    <div class="design-card" onclick="window.open('/token-consumer-a.html')">
+      <div class="design-card-label">
+        A — Playful &amp; Bold
+        <span class="tag" style="background:#1a3a1a;color:#4ade80;">Fun / Gamified</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-consumer-a.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- Consumer B: iOS Soft -->
+    <div class="design-card" onclick="window.open('/token-consumer-b.html')">
+      <div class="design-card-label" style="background:#f5f5f7;color:#555;">
+        B — iOS Soft
+        <span class="tag" style="background:#e0f2fe;color:#0369a1;">Pastel / Cards</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-consumer-b.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <!-- Consumer C: Neon Dark -->
+    <div class="design-card" onclick="window.open('/token-consumer-c.html')">
+      <div class="design-card-label">
+        C — Neon Dark
+        <span class="tag" style="background:#1a1040;color:#a78bfa;">Crypto / Glow</span>
+      </div>
+      <div class="preview">
+        <iframe src="/token-consumer-c.html" scrolling="no"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SaaS C — Linear Minimal</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #fafafa; color: #111; font-size: 14px; display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR — LINEAR STYLE */
+  .sidebar {
+    width: 220px;
+    background: #fff;
+    border-right: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .logo-row { padding: 18px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #f5f5f5; }
+  .logo-sq { width: 22px; height: 22px; background: #111; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 800; }
+  .logo-name { font-size: 14px; font-weight: 700; color: #111; letter-spacing: -0.3px; }
+  .logo-env { font-size: 10px; color: #bbb; margin-left: auto; }
+
+  .nav-group { padding: 10px 8px; }
+  .nav-item { padding: 6px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; cursor: pointer; }
+  .nav-item.active { background: #f5f5f5; color: #111; font-weight: 500; }
+  .nav-item:hover { background: #f8f8f8; color: #111; }
+  .nav-icon { font-size: 13px; width: 16px; text-align: center; opacity: 0.6; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-badge { margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 20px; background: #f0f0f0; color: #666; }
+
+  .nav-divider { height: 1px; background: #f5f5f5; margin: 6px 8px; }
+
+  .workspace { margin-top: auto; padding: 12px 8px; border-top: 1px solid #f5f5f5; }
+  .ws-row { padding: 6px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .ws-row:hover { background: #f8f8f8; }
+  .ws-avatar { width: 22px; height: 22px; border-radius: 5px; background: #111; color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .ws-name { font-size: 12px; color: #111; font-weight: 500; }
+  .ws-role { font-size: 10px; color: #aaa; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOP BAR */
+  .topbar {
+    height: 52px;
+    background: #fff;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .tb-breadcrumb { font-size: 13px; color: #999; display: flex; align-items: center; gap: 6px; }
+  .tb-breadcrumb span { color: #111; font-weight: 500; }
+  .tb-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .tb-btn { font-size: 12px; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+  .tb-btn.ghost { background: transparent; color: #555; border: 1px solid #e8e8e8; }
+  .tb-btn.ghost:hover { border-color: #ccc; color: #111; }
+  .tb-btn.dark { background: #111; color: #fff; border: none; }
+  .tb-btn.dark:hover { background: #222; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* BIG NUMBER ROW */
+  .big-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid #ebebeb; border-radius: 10px; overflow: hidden; background: #fff; }
+  .big-item { padding: 22px 24px; border-right: 1px solid #ebebeb; position: relative; }
+  .big-item:last-child { border-right: none; }
+  .bi-label { font-size: 12px; color: #999; font-weight: 500; margin-bottom: 8px; }
+  .bi-value { font-size: 28px; font-weight: 700; color: #111; letter-spacing: -1px; }
+  .bi-sub { font-size: 12px; color: #bbb; margin-top: 4px; }
+  .bi-sub.pos { color: #16a34a; }
+  .bi-sub.neg { color: #dc2626; }
+  .bi-accent { position: absolute; top: 0; left: 24px; right: 24px; height: 2px; }
+
+  /* CHART + SIDE */
+  .chart-section { display: grid; grid-template-columns: 1fr 260px; gap: 20px; }
+
+  /* CHART */
+  .chart-box { background: #fff; border: 1px solid #ebebeb; border-radius: 10px; padding: 22px 24px; }
+  .chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .chart-title { font-size: 14px; font-weight: 600; color: #111; }
+  .chart-period { display: flex; gap: 2px; background: #f5f5f5; border-radius: 6px; padding: 2px; }
+  .period-tab { font-size: 11px; padding: 4px 10px; border-radius: 5px; color: #777; cursor: pointer; font-weight: 500; }
+  .period-tab.active { background: #fff; color: #111; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .line-chart { display: flex; align-items: flex-end; gap: 4px; height: 100px; }
+  .lc-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+  .lc-bar { border-radius: 3px 3px 0 0; background: #e8e8e8; transition: background 0.1s; }
+  .lc-bar.lit { background: #111; }
+  .lc-bar.dim { background: #d0d0d0; }
+  .chart-x { display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: #ccc; }
+
+  /* SIDE CARDS */
+  .side-cards { display: flex; flex-direction: column; gap: 16px; }
+  .side-card { background: #fff; border: 1px solid #ebebeb; border-radius: 10px; padding: 18px 20px; }
+  .sc-title { font-size: 12px; font-weight: 600; color: #111; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .sc-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f8f8f8; font-size: 12px; }
+  .sc-item:last-child { border-bottom: none; }
+  .sc-label { color: #666; }
+  .sc-val { font-weight: 600; color: #111; }
+  .sc-bar-row { margin-top: 3px; height: 3px; background: #f0f0f0; border-radius: 2px; }
+  .sc-bar-fill { height: 100%; border-radius: 2px; background: #111; }
+
+  /* TX LIST — MINIMAL */
+  .tx-section { background: #fff; border: 1px solid #ebebeb; border-radius: 10px; overflow: hidden; }
+  .tx-head { padding: 16px 22px; border-bottom: 1px solid #f5f5f5; display: flex; align-items: center; justify-content: space-between; }
+  .tx-title { font-size: 14px; font-weight: 600; color: #111; }
+  .tx-filter { font-size: 12px; padding: 5px 12px; border: 1px solid #ebebeb; border-radius: 6px; color: #555; background: #fafafa; width: 200px; }
+
+  .tx-row { padding: 12px 22px; border-bottom: 1px solid #f8f8f8; display: grid; grid-template-columns: 1fr 1fr 100px 100px 100px; align-items: center; font-size: 12px; }
+  .tx-row:last-child { border-bottom: none; }
+  .tx-row:hover { background: #fafafa; }
+  .tx-row.header-row { background: #fafafa; border-bottom: 1px solid #ebebeb; font-size: 10px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: 0.6px; padding: 8px 22px; }
+  .tx-hash { font-family: monospace; color: #aaa; font-size: 11px; }
+  .tx-addr { font-family: monospace; color: #bbb; font-size: 11px; }
+  .tx-amount { font-weight: 600; color: #111; text-align: right; }
+  .tx-status { text-align: right; }
+  .dot-status { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dot-green { background: #16a34a; }
+  .dot-amber { background: #d97706; }
+  .dot-red { background: #dc2626; }
+  .dot-blue { background: #2563eb; }
+  .status-text { font-size: 11px; color: #666; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #fafafa; }
+  ::-webkit-scrollbar-thumb { background: #e8e8e8; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo-row">
+    <div class="logo-sq">T</div>
+    <div class="logo-name">Tokens</div>
+    <div class="logo-env">Prod</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-item active"><span class="nav-icon">⊞</span>Dashboard</div>
+    <div class="nav-item"><span class="nav-icon">⇄</span>Transactions<span class="nav-badge">12</span></div>
+    <div class="nav-item"><span class="nav-icon">◎</span>Wallets</div>
+    <div class="nav-item"><span class="nav-icon">↑↓</span>Issuance</div>
+    <div class="nav-item"><span class="nav-icon">📈</span>Analytics</div>
+  </div>
+  <div class="nav-divider"></div>
+  <div class="nav-group">
+    <div class="nav-item"><span class="nav-icon">🔑</span>API</div>
+    <div class="nav-item"><span class="nav-icon">⚑</span>Compliance<span class="nav-badge">2</span></div>
+    <div class="nav-item"><span class="nav-icon">⚙</span>Settings</div>
+  </div>
+  <div class="workspace">
+    <div class="ws-row">
+      <div class="ws-avatar">A</div>
+      <div>
+        <div class="ws-name">Acme Corp</div>
+        <div class="ws-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-breadcrumb">Dashboard <span>/</span> <span>Overview</span></div>
+    <div class="tb-right">
+      <div class="tb-btn ghost">Apr 1 – Apr 24</div>
+      <div class="tb-btn ghost">Export</div>
+      <div class="tb-btn dark">Issue tokens</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- BIG NUMBERS -->
+    <div class="big-row">
+      <div class="big-item">
+        <div class="bi-accent" style="background:#111;"></div>
+        <div class="bi-label">Total supply</div>
+        <div class="bi-value">1.84B</div>
+        <div class="bi-sub pos">↑ 0.3% this month</div>
+      </div>
+      <div class="big-item">
+        <div class="bi-accent" style="background:#2563eb;"></div>
+        <div class="bi-label">Transfer volume</div>
+        <div class="bi-value">$24.8M</div>
+        <div class="bi-sub pos">↑ 12.1% vs last month</div>
+      </div>
+      <div class="big-item">
+        <div class="bi-accent" style="background:#16a34a;"></div>
+        <div class="bi-label">Active wallets</div>
+        <div class="bi-value">48,291</div>
+        <div class="bi-sub pos">↑ 1,520 new this month</div>
+      </div>
+      <div class="big-item">
+        <div class="bi-accent" style="background:#dc2626;"></div>
+        <div class="bi-label">Error rate</div>
+        <div class="bi-value">0.41%</div>
+        <div class="bi-sub neg">↑ above 0.25% threshold</div>
+      </div>
+    </div>
+
+    <!-- CHART + SIDE -->
+    <div class="chart-section">
+      <div class="chart-box">
+        <div class="chart-head">
+          <div class="chart-title">Transfer Volume</div>
+          <div class="chart-period">
+            <div class="period-tab">7D</div>
+            <div class="period-tab active">30D</div>
+            <div class="period-tab">90D</div>
+          </div>
+        </div>
+        <div class="line-chart">
+          <div class="lc-col"><div class="lc-bar dim" style="height:35%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:42%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:38%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:55%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:60%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:52%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:68%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:72%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:65%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:78%"></div></div>
+          <div class="lc-col"><div class="lc-bar dim" style="height:82%"></div></div>
+          <div class="lc-col"><div class="lc-bar lit" style="height:90%"></div></div>
+          <div class="lc-col"><div class="lc-bar lit" style="height:88%"></div></div>
+          <div class="lc-col"><div class="lc-bar lit" style="height:95%"></div></div>
+          <div class="lc-col"><div class="lc-bar lit" style="height:100%"></div></div>
+        </div>
+        <div class="chart-x">
+          <span>Apr 10</span><span>Apr 14</span><span>Apr 18</span><span>Apr 22</span><span>Today</span>
+        </div>
+      </div>
+
+      <div class="side-cards">
+        <div class="side-card">
+          <div class="sc-title">Supply</div>
+          <div class="sc-item">
+            <div class="sc-label">Circulating</div>
+            <div class="sc-val">40.3%</div>
+          </div>
+          <div class="sc-bar-row"><div class="sc-bar-fill" style="width:40%"></div></div>
+          <div class="sc-item">
+            <div class="sc-label">Staked</div>
+            <div class="sc-val">32.1%</div>
+          </div>
+          <div class="sc-bar-row"><div class="sc-bar-fill" style="width:32%;background:#2563eb;"></div></div>
+          <div class="sc-item">
+            <div class="sc-label">Treasury</div>
+            <div class="sc-val">18.4%</div>
+          </div>
+          <div class="sc-bar-row"><div class="sc-bar-fill" style="width:18%;background:#888;"></div></div>
+        </div>
+
+        <div class="side-card">
+          <div class="sc-title">Nodes</div>
+          <div class="sc-item"><div class="sc-label">us-east-1</div><div class="sc-val" style="color:#16a34a;font-size:11px;">● Online</div></div>
+          <div class="sc-item"><div class="sc-label">us-west-2</div><div class="sc-val" style="color:#16a34a;font-size:11px;">● Online</div></div>
+          <div class="sc-item"><div class="sc-label">us-east-3</div><div class="sc-val" style="color:#d97706;font-size:11px;">● Degraded</div></div>
+          <div class="sc-item"><div class="sc-label">eu-central-1</div><div class="sc-val" style="color:#16a34a;font-size:11px;">● Online</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TX LIST -->
+    <div class="tx-section">
+      <div class="tx-head">
+        <div class="tx-title">Recent transactions</div>
+        <input class="tx-filter" placeholder="Filter…" />
+      </div>
+      <div class="tx-row header-row">
+        <div>Hash</div>
+        <div>Wallet</div>
+        <div style="text-align:right">Amount</div>
+        <div style="text-align:right">Status</div>
+        <div style="text-align:right">Time</div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-hash">0x4f2a…c819</div>
+        <div class="tx-addr">0x881a…3392</div>
+        <div class="tx-amount">14,200</div>
+        <div class="tx-status"><div class="dot-status"><div class="dot dot-green"></div><span class="status-text">Done</span></div></div>
+        <div style="text-align:right;color:#bbb;font-size:11px;">2s</div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-hash">0x9d11…aa02</div>
+        <div class="tx-addr">0x003b…c441</div>
+        <div class="tx-amount">890.50</div>
+        <div class="tx-status"><div class="dot-status"><div class="dot dot-amber"></div><span class="status-text">Pending</span></div></div>
+        <div style="text-align:right;color:#bbb;font-size:11px;">8s</div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-hash">0x5519…8fbb</div>
+        <div class="tx-addr">0xabcd…ef01</div>
+        <div class="tx-amount">100,000</div>
+        <div class="tx-status"><div class="dot-status"><div class="dot dot-blue"></div><span class="status-text">Review</span></div></div>
+        <div style="text-align:right;color:#bbb;font-size:11px;">31s</div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-hash">0xc731…30fa</div>
+        <div class="tx-addr">0x77af…8822</div>
+        <div class="tx-amount">5,000</div>
+        <div class="tx-status"><div class="dot-status"><div class="dot dot-green"></div><span class="status-text">Done</span></div></div>
+        <div style="text-align:right;color:#bbb;font-size:11px;">11s</div>
+      </div>
+      <div class="tx-row">
+        <div class="tx-hash">0x2200…e4d1</div>
+        <div class="tx-addr">0x9921…cc89</div>
+        <div class="tx-amount">72.80</div>
+        <div class="tx-status"><div class="dot-status"><div class="dot dot-red"></div><span class="status-text">Failed</span></div></div>
+        <div style="text-align:right;color:#bbb;font-size:11px;">19s</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
